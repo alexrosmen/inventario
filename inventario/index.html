@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Inventarios - Fase 3</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-container">
+        <div class="login-card">
+            <h1>📦 GESTIÓN DE INVENTARIOS</h1>
+            <p style="color: var(--color-text-secondary); margin-bottom: var(--space-lg);">Fase 3 - Sistema Empresarial</p>
+            <form id="form-login">
+                <div class="form-group">
+                    <label class="form-label">Email:</label>
+                    <input type="email" class="form-input" id="login-email" required placeholder="usuario@empresa.com" autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contraseña:</label>
+                    <input type="password" class="form-input" id="login-password" required placeholder="••••••••" autocomplete="current-password">
+                </div>
+                <div id="login-error" style="display: none; padding: var(--space-md); margin-bottom: var(--space-md); background: rgba(239, 68, 68, 0.1); border-left: 3px solid var(--color-danger); border-radius: var(--radius-base); color: var(--color-danger); font-size: 0.875rem;"></div>
+                <button type="submit" class="btn btn-primary" id="btn-login" style="width: 100%; font-size: 1rem; padding: 12px;">🔐 INICIAR SESIÓN</button>
+            </form>
+            <div style="margin-top: var(--space-lg); padding: var(--space-md); background: rgba(37, 99, 235, 0.1); border-radius: var(--radius-base); border-left: 3px solid var(--color-primary);">
+                <strong style="color: var(--color-primary);">✓ Usuarios de prueba disponibles:</strong><br><br>
+                <div style="font-family: monospace; font-size: 0.85rem; line-height: 1.8;">
+                    👑 <strong>Admin:</strong> alexander@empresa.com / admin123<br>
+                    👔 <strong>Gerente:</strong> maria@empresa.com / gerente123<br>
+                    🔧 <strong>Operador:</strong> carlos@empresa.com / operador123<br>
+                    📊 <strong>Analista:</strong> ana@empresa.com / analista123
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application (Hidden until login) -->
+    <div id="main-app" style="display: none;">
+        <!-- NAVBAR SUPERIOR -->
+        <nav class="navbar">
+            <button class="hamburger-menu" id="hamburger">☰</button>
+            <h1 class="navbar-title">📦 GESTIÓN DE INVENTARIOS</h1>
+            <div class="navbar-user">
+                <span id="user-info"></span>
+                <select id="almacen-selector" class="form-input" style="background: white; color: var(--color-text); padding: 6px 12px; font-size: 0.875rem;">
+                    <option value="">Todos los almacenes</option>
+                </select>
+                <button class="btn btn-secondary" id="btn-cerrar-sesion" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 6px 12px; font-size: 0.875rem;">🚪 Salir</button>
+            </div>
+        </nav>
+
+        <!-- SIDEBAR LATERAL -->
+        <aside class="sidebar" id="sidebar">
+            <!-- Usuario -->
+            <div class="sidebar-user">
+                <div style="font-size: 24px; text-align: center; margin-bottom: 8px;">👤</div>
+                <div class="sidebar-user-name" id="sidebar-usuario-nombre">Usuario</div>
+                <div class="sidebar-user-role" id="sidebar-usuario-rol">ROL</div>
+                <div class="sidebar-user-almacen">
+                    Almacén: <span id="sidebar-almacen-actual">Todos</span>
+                </div>
+            </div>
+
+            <!-- Menú -->
+            <nav class="sidebar-menu">
+                <!-- GRUPO: INVENTARIO -->
+                <div class="menu-group">
+                    <div class="menu-group-title">📊 INVENTARIO</div>
+                    <div class="menu-item active" data-tab="dashboard">
+                        <span class="menu-item-icon">🏠</span>
+                        <span class="menu-item-text">Dashboard</span>
+                    </div>
+                    <div class="menu-item" data-tab="productos">
+                        <span class="menu-item-icon">📦</span>
+                        <span class="menu-item-text">Productos</span>
+                    </div>
+                    <div class="menu-item" data-tab="movimientos">
+                        <span class="menu-item-icon">📥</span>
+                        <span class="menu-item-text">Movimientos</span>
+                    </div>
+                    <div class="menu-item" data-tab="almacenes">
+                        <span class="menu-item-icon">📍</span>
+                        <span class="menu-item-text">Almacenes</span>
+                    </div>
+                </div>
+
+                <!-- GRUPO: ANÁLISIS -->
+                <div class="menu-group">
+                    <div class="menu-group-title">📈 ANÁLISIS</div>
+                    <div class="menu-item" data-tab="reportes">
+                        <span class="menu-item-icon">📈</span>
+                        <span class="menu-item-text">Reportes</span>
+                    </div>
+                    <div class="menu-item" data-tab="abc">
+                        <span class="menu-item-icon">📊</span>
+                        <span class="menu-item-text">Análisis ABC</span>
+                    </div>
+                    <div class="menu-item" data-tab="precios">
+                        <span class="menu-item-icon">💰</span>
+                        <span class="menu-item-text">Historial Precios</span>
+                    </div>
+                    <div class="menu-item" data-tab="alertas">
+                        <span class="menu-item-icon">🔔</span>
+                        <span class="menu-item-text">Alertas</span>
+                        <span id="alertas-badge" class="badge-alert" style="margin-left: auto;"></span>
+                    </div>
+                </div>
+
+                <!-- GRUPO: ADMINISTRACIÓN -->
+                <div class="menu-group admin-only" style="display: none;">
+                    <div class="menu-group-title">⚙️ ADMINISTRACIÓN</div>
+                    <div class="menu-item" data-tab="lotes">
+                        <span class="menu-item-icon">📅</span>
+                        <span class="menu-item-text">Lotes</span>
+                    </div>
+                    <div class="menu-item" data-tab="escaneo">
+                        <span class="menu-item-icon">📱</span>
+                        <span class="menu-item-text">Escaneo QR</span>
+                    </div>
+                    <div class="menu-item" data-tab="usuarios">
+                        <span class="menu-item-icon">👥</span>
+                        <span class="menu-item-text">Usuarios</span>
+                    </div>
+                    <div class="menu-item" data-tab="auditoria">
+                        <span class="menu-item-icon">📋</span>
+                        <span class="menu-item-text">Auditoría</span>
+                    </div>
+                    <div class="menu-item" data-tab="configuracion">
+                        <span class="menu-item-icon">⚙️</span>
+                        <span class="menu-item-text">Configuración</span>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="main-content" id="main-content-wrapper">
+
+            <!-- Dashboard Tab -->
+            <div class="tab-content active" id="dashboard"></div>
+
+            <!-- Productos Tab -->
+            <div class="tab-content" id="productos"></div>
+
+            <!-- Movimientos Tab -->
+            <div class="tab-content" id="movimientos"></div>
+
+            <!-- Reportes Tab -->
+            <div class="tab-content" id="reportes"></div>
+
+            <!-- Alertas Tab -->
+            <div class="tab-content" id="alertas"></div>
+
+            <!-- Configuracion Tab -->
+            <div class="tab-content" id="configuracion"></div>
+
+            <!-- Escaneo Tab -->
+            <div class="tab-content" id="escaneo"></div>
+
+            <!-- ABC Analysis Tab -->
+            <div class="tab-content" id="abc"></div>
+
+            <!-- Price History Tab -->
+            <div class="tab-content" id="precios"></div>
+
+            <!-- Almacenes Tab -->
+            <div class="tab-content" id="almacenes"></div>
+
+            <!-- Lotes Tab -->
+            <div class="tab-content" id="lotes"></div>
+
+            <!-- Usuarios Tab -->
+            <div class="tab-content" id="usuarios"></div>
+
+            <!-- Auditoría Tab -->
+            <div class="tab-content" id="auditoria"></div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="modal-producto"></div>
+    <div class="modal" id="modal-categoria"></div>
+    <div class="modal" id="modal-confirmar-eliminar"></div>
+    <div class="modal" id="modal-confirmar-eliminar-categoria"></div>
+    <div class="modal" id="modal-mini-categoria" style="z-index: 2000;"></div>
+    <div class="modal" id="modal-qr"></div>
+    <div class="modal" id="modal-precio"></div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Config Panel Modal -->
+    <div class="modal" id="modal-config-panel"></div>
+
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <!-- Scripts: orden crítico -->
+    <script src="js/storage.js"></script>
+    <script src="js/user-permissions.js"></script>
+    <script src="js/warehouses.js"></script>
+    <script src="js/batch-management.js"></script>
+    <script src="js/alertas.js"></script>
+    <script src="js/reorden.js"></script>
+    <script src="js/excel-export.js"></script>
+    <script src="js/qr-scanner.js"></script>
+    <script src="js/abc-analysis.js"></script>
+    <script src="js/price-history.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
